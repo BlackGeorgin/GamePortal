@@ -1,0 +1,134 @@
+@page "{id:int}"
+@model GameDetailsModel
+
+@if (Model?.Game != null)
+{
+    <div class="container mt-5">
+        <a href="/Games" class="btn btn-outline-secondary btn-sm mb-4">← Вернуться в каталог</a>
+
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <img src="@Model.Game.PosterUrl" class="img-fluid rounded shadow" alt="@Model.Game.Title" style="height: 400px; object-fit: cover;">
+            </div>
+
+            <div class="col-md-8">
+                <h1 class="mb-2">@Model.Game.Title</h1>
+                
+                <div class="mb-3">
+                    <span class="badge bg-primary">@Model.Game.Genre</span>
+                    <span class="badge bg-secondary">@Model.Game.Studio?.Name</span>
+                </div>
+
+                <div class="card bg-light p-4 mb-4">
+                    <h3 class="text-success mb-3">$@Model.Game.Price.ToString("F2")</h3>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>📅 Дата выпуска:</strong></p>
+                            <p>@Model.Game.ReleaseDate.ToString("dd MMMM yyyy", System.Globalization.CultureInfo.CreateSpecificCulture("ru-RU"))</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>🏢 Студия:</strong></p>
+                            <p>@Model.Game.Studio?.Name</p>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>🎮 Жанр:</strong></p>
+                            <p>@Model.Game.Genre</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>⏱️ Статус:</strong></p>
+                            <p>
+                                @if (Model.Game.ReleaseDate <= DateTime.Now)
+                                {
+                                    <span class="badge bg-success">Доступна</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning">Скоро выпуск</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr>
+                    
+                    <form method="post" asp-page-handler="BuyGame" asp-route-id="@Model.Game.Id" class="mb-2">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">🛍️ Купить игру</button>
+                    </form>
+                    <form method="post" asp-page-handler="AddToFavorites" asp-route-id="@Model.Game.Id">
+                        <button type="submit" class="btn btn-outline-secondary btn-lg w-100">❤️ В избранное</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">📖 Описание</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-justify">@Model.Game.Description</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.RelatedNews?.Any() == true)
+        {
+            <div class="row mt-5">
+                <h3 class="mb-4">📰 Новости об этой игре</h3>
+                @foreach (var newsItem in Model.RelatedNews)
+                {
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            <img src="@newsItem.ImageUrl" class="card-img-top" alt="@newsItem.Title" style="height: 200px; object-fit: cover;">
+                            <div class="card-body">
+                                <h5 class="card-title">@newsItem.Title</h5>
+                                <p class="card-text text-muted small">@newsItem.Content.Substring(0, Math.Min(100, newsItem.Content.Length))...</p>
+                                <small class="text-muted">📅 @newsItem.PublishedDate.ToString("dd.MM.yyyy")</small>
+                            </div>
+                            <div class="card-footer">
+                                <a href="/NewsDetail/@newsItem.Id" class="btn btn-sm btn-outline-primary">Читать</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="row mt-5 border-top pt-4">
+            <div class="col-md-12">
+                <h4>📊 Информация о студии</h4>
+                <div class="card">
+                    <div class="card-body">
+                        <h5>@Model.Game.Studio?.Name</h5>
+                        <p>@Model.Game.Studio?.Description</p>
+                        @if (!string.IsNullOrEmpty(Model.Game.Studio?.WebsiteUrl))
+                        {
+                            <a href="@Model.Game.Studio.WebsiteUrl" target="_blank" class="btn btn-outline-primary btn-sm">
+                                🌐 Официальный сайт
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container mt-5">
+        <div class="alert alert-warning">
+            <h4>Игра не найдена</h4>
+            <p>К сожалению, запрашиваемая игра не существует.</p>
+            <a href="/Games" class="btn btn-primary">← Вернуться к каталогу</a>
+        </div>
+    </div>
+}
+
+<style>
+    img {
+        border-radius: 0.5rem;
+    }
+</style>

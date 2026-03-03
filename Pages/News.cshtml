@@ -1,0 +1,104 @@
+@page
+@model NewsModel
+@{
+    ViewData["Title"] = "Новости игровой индустрии";
+}
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h1>📰 Новости</h1>
+        <a href="/" class="btn btn-outline-secondary">← Назад</a>
+    </div>
+
+    @if (Model.NewsList.Any())
+    {
+        <div class="row">
+            <div class="col-lg-8">
+                @foreach (var newsItem in Model.NewsList)
+                {
+                    <article class="card mb-4 shadow-sm news-card">
+                        <div class="row g-0">
+                            <div class="col-md-5">
+                                <img src="@newsItem.ImageUrl" class="img-fluid rounded-start h-100" alt="@newsItem.Title" style="object-fit: cover;">
+                            </div>
+                            <div class="col-md-7">
+                                <div class="card-body d-flex flex-column h-100">
+                                    <h4 class="card-title">@newsItem.Title</h4>
+                                    <p class="text-muted small mb-2">
+                                        Игра: <strong>@newsItem.Game.Title</strong>
+                                    </p>
+                                    <p class="card-text flex-grow-1">
+                                        @newsItem.Content.Substring(0, Math.Min(200, newsItem.Content.Length))...
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <small class="text-muted">
+                                            📅 @newsItem.PublishedDate.ToString("dd MMMM yyyy", System.Globalization.CultureInfo.CreateSpecificCulture("ru-RU")) 
+                                            в @newsItem.PublishedDate.ToString("HH:mm")
+                                        </small>
+                                        <a href="/NewsDetail/@newsItem.Id" class="btn btn-primary btn-sm">Читать →</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card bg-light p-4 shadow-sm">
+                    <h5>📊 Статистика</h5>
+                    <hr>
+                    <p><strong>Всего новостей:</strong> @Model.NewsList.Count</p>
+                    <p><strong>Последняя новость:</strong> @(Model.NewsList.FirstOrDefault()?.PublishedDate.ToString("dd.MM.yyyy") ?? "N/A")</p>
+                    <hr>
+                    <h6>Популярные игры</h6>
+                    @{
+                        var gamesWithNews = Model.NewsList
+                            .GroupBy(n => n.Game)
+                            .OrderByDescending(g => g.Count())
+                            .Take(5)
+                            .ToList();
+                    }
+                    <ul class="list-unstyled">
+                        @foreach (var gameGroup in gamesWithNews)
+                        {
+                            <li class="mb-2">
+                                <a href="/Games/@gameGroup.Key.Id" class="text-decoration-none">
+                                    @gameGroup.Key.Title
+                                    <span class="badge bg-primary">@gameGroup.Count()</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center p-5">
+            <h4>Новости не найдены</h4>
+            <p>В данный момент новостей нет</p>
+        </div>
+    }
+</div>
+
+<style>
+    .news-card {
+        transition: all 0.3s ease;
+        border: none;
+    }
+    
+    .news-card:hover {
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+        transform: translateY(-2px);
+    }
+    
+    .news-card img {
+        transition: transform 0.3s ease;
+    }
+    
+    .news-card:hover img {
+        transform: scale(1.05);
+    }
+</style>

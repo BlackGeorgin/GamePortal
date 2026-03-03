@@ -1,0 +1,161 @@
+@page
+@model CartModel
+
+<div class="container mt-5">
+    <a href="/" class="btn btn-outline-secondary btn-sm mb-4">← Назад на главную</a>
+
+    <h1 class="mb-4">🛒 Корзина</h1>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model.Items?.Any() == true)
+    {
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Товар</th>
+                                <th>Цена</th>
+                                <th>Количество</th>
+                                <th>Сумма</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (item.Game != null)
+                                        {
+                                            @item.Game.Title
+                                        }
+                                        else if (item.Merchandise != null)
+                                        {
+                                            @item.Merchandise.Name
+                                        }
+                                    </td>
+                                    <td>$@item.Price.ToString("F2")</td>
+                                    <td>
+                                        <input type="number" class="qty-input" data-item-id="@item.Id" data-item-price="@item.Price" style="width: 80px;" value="@item.Quantity" min="1" max="99">
+                                    </td>
+                                    <td><strong>$@((item.Price * item.Quantity).ToString("F2"))</strong></td>
+                                    <td>
+                                        <form method="post" asp-page-handler="RemoveItem" asp-route-itemId="@item.Id" style="display:inline;">
+                                            <button type="submit" class="btn btn-sm btn-danger">✕</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Итого</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Сумма:</strong> <span class="float-end" data-total-display>${@Model.Total.ToString("F2")}</span></p>
+                        <p><strong>Доставка:</strong> <span class="float-end">$10.00</span></p>
+                        <hr>
+                        <p><strong>Всего:</strong> <span class="float-end" style="font-size: 1.2rem; color: #28a745;" data-total-with-delivery>$@((Model.Total + 10).ToString("F2"))</span></p>
+                        <button class="btn btn-success btn-lg w-100 mt-3">💳 Оплатить</button>
+                        <a href="/Shop" class="btn btn-outline-secondary btn-lg w-100 mt-2">📖 Продолжить покупки</a>
+                        <form method="post" asp-page-handler="ClearCart" style="margin-top: 10px;">
+                            <button type="submit" class="btn btn-outline-danger btn-lg w-100">🗑️ Очистить корзину</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info mt-4">
+            <h4>Ваша корзина пуста</h4>
+            <p>Добавьте товары из <a href="/Shop">магазина мерча</a> или <a href="/Games">каталога игр</a>.</p>
+            <a href="/Shop" class="btn btn-primary mt-3">🛍️ Перейти в магазин</a>
+        </div>
+    }
+</div>
+
+<style>
+    .table > tbody > tr:hover {
+        background-color: #f5f5f5;
+    }
+</style>
+
+<script>
+document.querySelectorAll('.qty-input').forEach(input => {
+    input.addEventListener('change', async function() {
+        const itemId = this.dataset.itemId;
+        const itemPrice = parseFloat(this.dataset.itemPrice);
+        const newQuantity = Math.max(1, Math.min(99, parseInt(this.value) || 1));
+        
+        // Update input to valid value
+        this.value = newQuantity;
+        
+        try {
+            const response = await fetch('?handler=UpdateQuantity', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: `itemId=${itemId}&quantity=${newQuantity}`
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                // Update subtotal in this row
+                const row = this.closest('tr');
+                const subtotalCell = row.querySelector('td:nth-child(4) strong');
+                subtotalCell.textContent = '$' + data.itemSubtotal.toFixed(2);
+                
+                // Update cart total
+                document.querySelectorAll('[data-total-display]').forEach(el => {
+                    el.textContent = '$' + data.cartTotal.toFixed(2);
+                });
+                
+                // Update total with delivery
+                const totalWithDelivery = data.cartTotal + 10;
+                const deliveryEl = document.querySelector('[data-total-with-delivery]');
+                if (deliveryEl) {
+                    deliveryEl.textContent = '$' + totalWithDelivery.toFixed(2);
+                }
+                
+                // Optional: show brief success notification
+                row.style.backgroundColor = '#d4edda';
+                setTimeout(() => {
+                    row.style.backgroundColor = '';
+                }, 300);
+            } else {
+                alert('Ошибка при обновлении: ' + (data.message || 'неизвестная ошибка'));
+            }
+        } catch (error) {
+            alert('Ошибка при обновлении количества');
+            console.error(error);
+        }
+    });
+});
+</script>

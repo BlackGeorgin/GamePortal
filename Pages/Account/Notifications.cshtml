@@ -1,0 +1,59 @@
+@page
+@model NotificationsModel
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">📧 Параметры уведомлений</h3>
+                </div>
+                <div class="card-body p-4">
+                    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @Model.SuccessMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form method="post">
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="email" asp-for="EmailNotifications" />
+                            <label class="form-check-label" for="email">
+                                📨 Получать уведомления по email
+                            </label>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="orders" asp-for="OrderUpdates" />
+                            <label class="form-check-label" for="orders">
+                                📦 Уведомления об обновлении заказов
+                            </label>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="newsletter" asp-for="NewsletterSubscribed" />
+                            <label class="form-check-label" for="newsletter">
+                                📰 Подписка на рассылку новостей
+                            </label>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input type="checkbox" class="form-check-input" id="promo" asp-for="PromoEmails" />
+                            <label class="form-check-label" for="promo">
+                                🎉 Промо-предложения и скидки
+                            </label>
+                        </div>
+
+                        <div class="d-grid gap-2 mb-3">
+                            <button type="submit" class="btn btn-primary btn-lg">Сохранить параметры</button>
+                        </div>
+
+                        <a asp-page="/Profile" class="btn btn-outline-secondary w-100">← Вернуться к профилю</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

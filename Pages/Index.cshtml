@@ -1,0 +1,101 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Главная - Game Industry Portal";
+}
+
+<div class="container mt-5">
+    <div class="jumbotron bg-dark text-white p-5 rounded-lg mb-5">
+        <h1 class="display-4">🎮 Game Industry Portal</h1>
+        <p class="lead">Последние новости, обзоры игр и эксклюзивный мерч от ведущих студий</p>
+        <div class="mt-4">
+            <a class="btn btn-primary btn-lg me-2" href="/Games" role="button">🕹️ Каталог игр</a>
+            <a class="btn btn-success btn-lg" href="/Shop" role="button">🛍️ Магазин мерча</a>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-8">
+            <h2 class="mb-4">📰 Последние новости</h2>
+            @if (Model.LatestNews.Any())
+            {
+                @foreach (var item in Model.LatestNews)
+                {
+                    <div class="card mb-3 shadow-sm">
+                        <div class="row g-0">
+                            <div class="col-md-4">
+                                <img src="@item.ImageUrl" class="img-fluid rounded-start h-100" alt="@item.Title" style="object-fit: cover;">
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card-body">
+                                    <h5 class="card-title">@item.Title</h5>
+                                    <p class="card-text text-muted">@(item.Game?.Title ?? "Неизвестная игра")</p>
+                                    <p class="card-text">@item.Content.Substring(0, Math.Min(150, item.Content.Length))...</p>
+                                    <small class="text-muted">📅 @item.PublishedDate.ToString("dd.MM.yyyy")</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                <a href="/News" class="btn btn-outline-primary">Все новости →</a>
+            }
+        </div>
+
+        <div class="col-md-4">
+            <h2 class="mb-4">⭐ Популярные игры</h2>
+            @if (Model.FeaturedGames.Any())
+            {
+                @foreach (var game in Model.FeaturedGames)
+                {
+                    <div class="card mb-3 shadow-sm">
+                        <img src="@game.PosterUrl" class="card-img-top" alt="@game.Title" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">@game.Title</h5>
+                            <p class="card-text text-muted small">@(game.Studio?.Name ?? "Неизвестная студия")</p>
+                            <p class="card-text">
+                                <span class="badge bg-primary">@game.Genre</span>
+                            </p>
+                            <p class="card-text"><strong>$@game.Price</strong></p>
+                            <a href="/Games/@game.Id" class="btn btn-sm btn-primary">Подробнее</a>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="row mt-5 pt-5 border-top">
+        <div class="col-md-3 text-center">
+            <h3 class="text-primary">100+</h3>
+            <p>Игр в каталоге</p>
+        </div>
+        <div class="col-md-3 text-center">
+            <h3 class="text-success">50+</h3>
+            <p>Товаров мерча</p>
+        </div>
+        <div class="col-md-3 text-center">
+            <h3 class="text-warning">1000+</h3>
+            <p>Активных пользователей</p>
+        </div>
+        <div class="col-md-3 text-center">
+            <h3 class="text-info">24/7</h3>
+            <p>Техническая поддержка</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .jumbotron {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .card {
+        transition: transform 0.3s, box-shadow 0.3s;
+        border: none;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+    }
+</style>

@@ -1,0 +1,115 @@
+@page "{id:int}"
+@model NewsDetailModel
+
+@if (Model?.NewsItem != null)
+{
+    <div class="container mt-5">
+        <a href="/News" class="btn btn-outline-secondary btn-sm mb-4">← Все новости</a>
+
+        <article class="row">
+            <div class="col-lg-8">
+                <img src="@Model.NewsItem.ImageUrl" class="img-fluid rounded shadow mb-4" alt="@Model.NewsItem.Title" style="max-height: 500px; object-fit: cover; width: 100%;">
+
+                <h1 class="mb-3">@Model.NewsItem.Title</h1>
+
+                <div class="mb-4 text-muted">
+                    <span class="badge bg-primary me-2">@Model.NewsItem.Game?.Title</span>
+                    <span>📅 @Model.NewsItem.PublishedDate.ToString("dd MMMM yyyy", System.Globalization.CultureInfo.CreateSpecificCulture("ru-RU"))</span>
+                    <span class="ms-3">🕐 @Model.NewsItem.PublishedDate.ToString("HH:mm")</span>
+                </div>
+
+                <div class="card bg-light p-4 mb-4">
+                    <h5>ℹ️ Информация</h5>
+                    <hr>
+                    <p><strong>Игра:</strong> <a href="/Games/@Model.NewsItem.Game?.Id">@Model.NewsItem.Game?.Title</a></p>
+                    <p><strong>Студия:</strong> <a href="#">@Model.NewsItem.Game?.Studio?.Name</a></p>
+                    <p><strong>Дата публикации:</strong> @Model.NewsItem.PublishedDate.ToString("dd.MM.yyyy HH:mm")</p>
+                </div>
+
+                <div class="content-article bg-white p-4 rounded shadow-sm">
+                    <p class="lead">@Model.NewsItem.Content</p>
+                    <p>
+                        Это важная новость о развитии игровой индустрии. 
+                        Следите за обновлениями и присоединяйтесь к сообществу фанатов.
+                    </p>
+                </div>
+
+                <div class="mt-5">
+                    <h5>🏷️ Тегирование</h5>
+                    <span class="badge bg-primary me-2">@Model.NewsItem.Game?.Genre</span>
+                    <span class="badge bg-secondary me-2">@Model.NewsItem.Game?.Studio?.Name</span>
+                    <span class="badge bg-info">Новости игровой индустрии</span>
+                </div>
+
+                <div class="mt-5 p-4 bg-light rounded">
+                    <h5>🔗 Поделиться</h5>
+                    <button class="btn btn-outline-primary btn-sm me-2">📘 Facebook</button>
+                    <button class="btn btn-outline-info btn-sm me-2">𝕏 Twitter</button>
+                    <button class="btn btn-outline-danger btn-sm me-2">📌 Pinterest</button>
+                    <button class="btn btn-outline-secondary btn-sm">🔗 Скопировать ссылку</button>
+                </div>
+            </div>
+
+            <div class="col-lg-4 ps-lg-4">
+                @if (Model.NewsItem.Game != null)
+                {
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">📌 О игре</h5>
+                        </div>
+                        <div class="card-body">
+                            <img src="@Model.NewsItem.Game.PosterUrl" class="img-fluid rounded mb-3" alt="@Model.NewsItem.Game.Title" style="height: 250px; object-fit: cover;">
+                            <h6>@Model.NewsItem.Game.Title</h6>
+                            <p class="text-muted small">@Model.NewsItem.Game.Description.Substring(0, Math.Min(100, Model.NewsItem.Game.Description.Length))...</p>
+                            <div class="d-grid">
+                                <a href="/Games/@Model.NewsItem.Game.Id" class="btn btn-primary btn-sm">Подробнее об игре</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (Model.RelatedNews?.Any() == true)
+                {
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">📰 Похожие новости</h5>
+                        </div>
+                        <div class="card-body">
+                            @foreach (var relatedNews in Model.RelatedNews)
+                            {
+                                <div class="mb-3 pb-3 border-bottom">
+                                    <a href="/NewsDetail/@relatedNews.Id" class="text-decoration-none">
+                                        <h6 class="card-subtitle">@relatedNews.Title</h6>
+                                    </a>
+                                    <small class="text-muted">📅 @relatedNews.PublishedDate.ToString("dd.MM.yyyy")</small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </article>
+    </div>
+}
+else
+{
+    <div class="container mt-5">
+        <div class="alert alert-warning">
+            <h4>Новость не найдена</h4>
+            <p>К сожалению, запрашиваемая новость не существует.</p>
+            <a href="/News" class="btn btn-primary">← Вернуться к новостям</a>
+        </div>
+    </div>
+}
+
+<style>
+    .content-article {
+        line-height: 1.8;
+        font-size: 1.1rem;
+        color: #333;
+    }
+    
+    .content-article p {
+        margin-bottom: 1.5rem;
+    }
+</style>

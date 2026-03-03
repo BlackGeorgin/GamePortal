@@ -1,0 +1,114 @@
+@page
+@model ShopModel
+@{
+    ViewData["Title"] = "Магазин мерча игровых студий";
+}
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h1>🛍️ Магазин мерча</h1>
+        <a href="/" class="btn btn-outline-secondary">← Назад</a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-light p-4">
+                <h5>🏷️ Категории</h5>
+                <hr>
+                <div class="list-group list-group-flush">
+                    <a href="#" class="list-group-item list-group-item-action bg-light">Все товары (@Model.Products.Count)</a>
+                    @foreach (var category in Model.Categories)
+                    {
+                        var count = Model.Products.Count(p => p.Category == category);
+                        <a href="#" class="list-group-item list-group-item-action bg-light">
+                            @category <span class="badge bg-primary float-end">@count</span>
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <div class="card bg-light p-4 mt-4">
+                <h5>📊 Информация</h5>
+                <hr>
+                <p><strong>Всего товаров:</strong> @Model.Products.Count</p>
+                <p><strong>На складе:</strong> @Model.Products.Sum(p => p.StockQuantity) шт</p>
+                <p><strong>Студий:</strong> @Model.Products.Select(p => p.StudioId).Distinct().Count()</p>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            @if (Model.Products.Any())
+            {
+                <div class="row" id="productsGrid">
+                    @foreach (var product in Model.Products)
+                    {
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card h-100 shadow-sm product-card">
+                                <div class="product-image-wrapper">
+                                    <img src="@product.ImageUrl" class="card-img-top" alt="@product.Name" style="height: 250px; object-fit: cover;">
+                                    @if (product.StockQuantity < 5)
+                                    {
+                                        <span class="badge bg-danger position-absolute top-0 end-0 m-2">⚠️ Мало</span>
+                                    }
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title">@product.Name</h5>
+                                    <p class="text-muted small mb-2">
+                                        <strong>@product.Studio.Name</strong>
+                                    </p>
+                                    <p class="text-muted small mb-2">
+                                        <span class="badge bg-info">@product.Category</span>
+                                    </p>
+                                    <p class="card-text text-secondary small flex-grow-1">
+                                        @product.Description.Substring(0, Math.Min(60, product.Description.Length))...
+                                    </p>
+                                    <div class="mt-auto">
+                                        <p class="h5 text-success mb-2">$@product.Price.ToString("F2")</p>
+                                        <p class="text-muted small">
+                                            📦 В наличии: @product.StockQuantity
+                                        </p>
+                                        <form method="post" asp-page-handler="AddToCart" asp-route-productId="@product.Id">
+                                            <button type="submit" class="btn btn-primary btn-sm w-100">🛒 В корзину</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info text-center p-5">
+                    <h4>Товары не найдены</h4>
+                    <p>К сожалению, нет доступных товаров</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .product-card {
+        transition: all 0.3s ease;
+        border: none;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2) !important;
+    }
+    
+    .product-image-wrapper {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .product-image-wrapper img {
+        transition: transform 0.3s ease;
+    }
+    
+    .product-card:hover .product-image-wrapper img {
+        transform: scale(1.1);
+    }
+</style>

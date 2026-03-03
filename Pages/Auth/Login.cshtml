@@ -1,0 +1,435 @@
+@page
+@model LoginModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Вход - Game Portal</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+
+    .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+    }
+
+    .auth-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 450px;
+        width: 100%;
+        overflow: hidden;
+        animation: slideUp 0.5s ease-out;
+    }
+
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .auth-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px 20px;
+        text-align: center;
+        position: relative;
+    }
+
+    .back-link {
+        position: absolute;
+        left: 20px;
+        top: 20px;
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+        opacity: 0.9;
+        transition: opacity 0.3s ease;
+    }
+
+    .back-link:hover {
+        opacity: 1;
+        text-decoration: underline;
+    }
+
+    .auth-header h2 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .auth-header p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 14px;
+    }
+
+    .auth-toggle {
+        display: flex;
+        gap: 0;
+        background: #f0f0f0;
+        padding: 5px;
+        margin: 20px;
+        border-radius: 8px;
+    }
+
+    .toggle-btn {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        font-weight: 600;
+        color: #666;
+        transition: all 0.3s ease;
+        position: relative;
+        font-size: 14px;
+    }
+
+    .toggle-btn.active {
+        color: white;
+    }
+
+    .toggle-btn.active::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 2px;
+    }
+
+    .toggle-indicator {
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        height: 38px;
+        background: white;
+        border-radius: 6px;
+        transition: left 0.3s ease;
+        z-index: 0;
+    }
+
+    .toggle-indicator.register {
+        left: calc(50% + 2.5px);
+    }
+
+    .auth-content {
+        padding: 30px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+        animation: fadeIn 0.4s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+        font-size: 14px;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+        font-family: inherit;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-input::placeholder {
+        color: #999;
+    }
+
+    .error-message {
+        background: #fee;
+        color: #c33;
+        padding: 12px 14px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        font-size: 14px;
+        animation: slideDown 0.3s ease-out;
+        border-left: 4px solid #c33;
+    }
+
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+
+    .hidden-form {
+        display: none;
+    }
+
+    .visible-form {
+        display: block;
+    }
+
+    .form-group.hidden-field {
+        display: none;
+    }
+
+    .form-group.visible-field {
+        display: block;
+    }
+
+    .divider {
+        text-align: center;
+        margin: 18px 0;
+        font-size: 14px;
+        color: #999;
+    }
+
+    .quick-link {
+        text-align: center;
+        margin-top: 8px;
+    }
+
+    .quick-link a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+
+    .quick-link a:hover {
+        color: #764ba2;
+        text-decoration: underline;
+    }
+
+    .footer-text {
+        text-align: center;
+        font-size: 12px;
+        color: #999;
+        margin-top: 20px;
+    }
+
+    .toggle-btn {
+        z-index: 1;
+        position: relative;
+    }
+
+    /* Плавное скрытие/показ полей */
+    @@keyframes fadeInField {
+        from {
+            opacity: 0;
+            max-height: 0;
+        }
+        to {
+            opacity: 1;
+            max-height: 100px;
+        }
+    }
+
+    @@keyframes fadeOutField {
+        from {
+            opacity: 1;
+            max-height: 100px;
+        }
+        to {
+            opacity: 0;
+            max-height: 0;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <a href="/" class="back-link">← На главную</a>
+            <h2>🎮 Game Portal</h2>
+            <p id="header-subtitle">Войдите в свой аккаунт</p>
+        </div>
+
+        <div class="auth-content">
+            <div class="auth-toggle">
+                <div class="toggle-indicator"></div>
+                <button type="button" class="toggle-btn active" onclick="switchMode('login', event)">
+                    🔐 Вход
+                </button>
+                <button type="button" class="toggle-btn" onclick="switchMode('register', event)">
+                    ✨ Регистрация
+                </button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="error-message">
+                    ⚠️ @Model.ErrorMessage
+                </div>
+            }
+
+            <!-- LOGIN FORM -->
+            <form method="post" id="login-form" class="visible-form">
+                <div class="form-group">
+                    <label class="form-label">📧 Email</label>
+                    <input type="email" class="form-input" name="Email" placeholder="your@email.com" required />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">🔑 Пароль</label>
+                    <input type="password" class="form-input" name="Password" placeholder="••••••••" required />
+                </div>
+
+                <button type="submit" class="submit-btn">Войти в аккаунт</button>
+            </form>
+
+            <!-- REGISTER FORM -->
+            <form method="post" asp-page-handler="Register" id="register-form" class="hidden-form">
+                <div class="form-group">
+                    <label class="form-label">👤 Имя</label>
+                    <input type="text" class="form-input" name="Name" placeholder="Ваше имя" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">📧 Email</label>
+                    <input type="email" class="form-input" name="Email" placeholder="your@email.com" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">📱 Телефон (опционально)</label>
+                    <input type="tel" class="form-input" name="Phone" placeholder="+7 (900) 123-45-67" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">🔑 Пароль</label>
+                    <input type="password" class="form-input" name="Password" placeholder="Минимум 6 символов" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">🔐 Подтверждение пароля</label>
+                    <input type="password" class="form-input" name="ConfirmPassword" placeholder="Повторите пароль" />
+                </div>
+
+                <button type="submit" class="submit-btn">Создать аккаунт</button>
+            </form>
+
+            <div class="footer-text">
+                💡 Защищенный вход с использованием BCrypt шифрования
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Инициализация режима по параметру URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const mode = urlParams.get('mode') || 'login';
+    if (mode === 'register') {
+        switchMode('register', { preventDefault: () => {} });
+    }
+
+    function switchMode(mode, event) {
+        event.preventDefault();
+        
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const toggleButtons = document.querySelectorAll('.toggle-btn');
+        const toggleIndicator = document.querySelector('.toggle-indicator');
+        const subtitle = document.getElementById('header-subtitle');
+        
+        if (mode === 'login') {
+            loginForm.classList.remove('hidden-form');
+            loginForm.classList.add('visible-form');
+            registerForm.classList.add('hidden-form');
+            registerForm.classList.remove('visible-form');
+            
+            toggleButtons[0].classList.add('active');
+            toggleButtons[1].classList.remove('active');
+            toggleIndicator.classList.remove('register');
+            
+            subtitle.textContent = 'Войдите в свой аккаунт';
+        } else {
+            registerForm.classList.remove('hidden-form');
+            registerForm.classList.add('visible-form');
+            loginForm.classList.add('hidden-form');
+            loginForm.classList.remove('visible-form');
+            
+            toggleButtons[1].classList.add('active');
+            toggleButtons[0].classList.remove('active');
+            toggleIndicator.classList.add('register');
+            
+            subtitle.textContent = 'Создайте новый аккаунт';
+        }
+    }
+</script>
+</body>
+</html>

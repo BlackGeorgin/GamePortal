@@ -1,0 +1,161 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Game Industry Portal</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/GamePortal.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-area="" asp-page="/Index">
+                    <span style="color: #667eea;">🎮</span> Game Portal
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" 
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item me-2">
+                            <a class="nav-link text-white" asp-area="" asp-page="/Index">
+                                <span>🏠</span> Главная
+                            </a>
+                        </li>
+                        <li class="nav-item me-2">
+                            <a class="nav-link text-white" asp-area="" asp-page="/Games">
+                                <span>🎮</span> Игры
+                            </a>
+                        </li>
+                        <li class="nav-item me-2">
+                            <a class="nav-link text-white" asp-area="" asp-page="/News">
+                                <span>📰</span> Новости
+                            </a>
+                        </li>
+                        <li class="nav-item me-2">
+                            <a class="nav-link text-white" asp-area="" asp-page="/Shop">
+                                <span>🛍️</span> Магазин мерча
+                            </a>
+                        </li>
+                        @if (Context.Session.GetInt32("UserId") != null)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-page="/Profile">
+                                    <span>👤</span> @Context.Session.GetString("UserName")
+                                </a>
+                            </li>
+                            <li class="nav-item me-2">
+                                <a class="nav-link text-white" asp-page="/Cart">
+                                    <span>🛒</span> Корзина
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-page="/Auth/Login">
+                                    <span>🔐</span> Вход
+                                </a>
+                            </li>
+                            <li class="nav-item me-2">
+                                <a class="nav-link text-white" href="/Auth/Login?mode=register">
+                                    <span>✨</span> Регистрация
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="pb-5">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-dark text-light mt-5 py-5 border-top">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3 mb-4">
+                    <h5 class="text-white">🎮 Game Portal</h5>
+                    <p class="text-muted">Ваш источник новостей игровой индустрии и мерча от лучших студий</p>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6 class="text-white">Навигация</h6>
+                    <ul class="list-unstyled text-muted">
+                        <li><a href="/" class="text-muted text-decoration-none">Главная</a></li>
+                        <li><a href="/Games" class="text-muted text-decoration-none">Каталог игр</a></li>
+                        <li><a href="/News" class="text-muted text-decoration-none">Новости</a></li>
+                        <li><a href="/Shop" class="text-muted text-decoration-none">Магазин</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6 class="text-white">Категории</h6>
+                    <ul class="list-unstyled text-muted">
+                        <li><a href="#" class="text-muted text-decoration-none">Action RPG</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Приключения</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Экшены</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Инди игры</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6 class="text-white">Контакты</h6>
+                    <ul class="list-unstyled text-muted">
+                        <li>📧 info@gameportal.com</li>
+                        <li>📱 +7 (900) 123-45-67</li>
+                        <li>🕐 Пн-Пт: 9:00 - 18:00</li>
+                        <li>🕐 Сб-Вс: выходной</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="bg-secondary">
+            <div class="row text-center text-muted">
+                <div class="col-12">
+                    <p class="mb-0">&copy; 2026 Game Industry Portal. Все права защищены.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <style>
+        body {
+            background-color: #f5f5f5;
+        }
+        
+        .navbar {
+            background: linear-gradient(90deg, #1a1a2e 0%, #16213e 100%) !important;
+        }
+        
+        .navbar-brand {
+            font-size: 1.5rem;
+        }
+        
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #667eea !important;
+        }
+        
+        footer {
+            background: linear-gradient(90deg, #1a1a2e 0%, #16213e 100%);
+        }
+        
+        main {
+            min-height: calc(100vh - 200px);
+        }
+    </style>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

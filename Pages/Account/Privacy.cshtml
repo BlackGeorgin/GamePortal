@@ -1,0 +1,75 @@
+@page
+@model PrivacyModel
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">🔒 Параметры приватности</h3>
+                </div>
+                <div class="card-body p-4">
+                    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @Model.SuccessMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form method="post">
+                        <h6 class="mb-3">👤 Видимость профиля</h6>
+                        
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="public" asp-for="PublicProfile" />
+                            <label class="form-check-label" for="public">
+                                Сделать профиль открытым для других пользователей
+                            </label>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input type="checkbox" class="form-check-input" id="history" asp-for="ShowOrderHistory" />
+                            <label class="form-check-label" for="history">
+                                Показывать историю заказов на публичном профиле
+                            </label>
+                        </div>
+
+                        <hr>
+
+                        <h6 class="mb-3">📊 Сбор данных</h6>
+                        
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="analytics" asp-for="AllowAnalytics" />
+                            <label class="form-check-label" for="analytics">
+                                Разрешить сбор аналитики и статистики использования
+                            </label>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input type="checkbox" class="form-check-input" id="activity" asp-for="ShareGameActivity" />
+                            <label class="form-check-label" for="activity">
+                                Делиться активностью игр с друзьями
+                            </label>
+                        </div>
+
+                        <div class="d-grid gap-2 mb-3">
+                            <button type="submit" class="btn btn-primary btn-lg">Сохранить параметры</button>
+                        </div>
+
+                        <a asp-page="/Profile" class="btn btn-outline-secondary w-100 mb-3">← Вернуться к профилю</a>
+
+                        <hr>
+
+                        <h6 class="text-danger mb-3">⚠️ Опасная зона</h6>
+
+                        <form method="post" class="d-grid gap-2">
+                            <button type="submit" asp-page-handler="DeleteAccount" class="btn btn-outline-danger" onclick="return confirm('Вы уверены? Это действие нельзя будет отменить.');">
+                                🗑️ Удалить аккаунт
+                            </button>
+                        </form>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
